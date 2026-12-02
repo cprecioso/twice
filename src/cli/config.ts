@@ -54,8 +54,8 @@ export const loadConfig = async (projectDir: string, configFile?: string) => {
   const { config } = await c12.loadConfig({
     name: binaryName,
     globalRc: false,
-    configFile,
     cwd: projectDir,
+    ...(configFile ? { configFile } : {}),
   });
 
   const result = configSchema.safeParse(config);
