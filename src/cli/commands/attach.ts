@@ -72,7 +72,8 @@ export default defineCommand({
     const $ = execa({ cwd: projectDir, stdout: "pipe", stdin: "inherit" });
 
     if (!ignoreDirty) {
-      const isDirty = await $`git diff --quiet`.then(
+      // Compare against HEAD to also catch staged changes.
+      const isDirty = await $`git diff --quiet HEAD`.then(
         () => false,
         () => true,
       );
