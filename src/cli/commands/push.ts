@@ -1,19 +1,23 @@
 // oxlint-disable no-await-in-loop
-import { merge, message, object, option, withDefault } from "@optique/core";
+
+import {
+  merge,
+  message,
+  multiple,
+  object,
+  option,
+  string,
+  withDefault,
+} from "@optique/core";
+import { commandLine, text } from "@optique/core/message";
 import { defineCommand } from "@optique/discover";
 import { gitRemote } from "@optique/git";
-import { execa } from "execa";
-import { loadConfig } from "../config";
+import { binaryName } from "../config";
+import { CliError } from "../error";
 import { globalOptions, projectDirDependency } from "../global";
-import {
-  assertTasksDefined,
-  enabledTasksOption,
-  isTaskEnabled,
-  provenanceNoteNamespace,
-  provenanceNoteRef,
-  resultNoteNamespace,
-  resultNoteRef,
-} from "../lib/tasks";
+import { printMessage } from "../lib/format";
+import { createGit } from "../lib/git";
+import { readResults, resultsRef } from "../lib/store";
 
 const remoteOptionNames = ["-r", "--remote"] as const;
 
@@ -29,65 +33,51 @@ export default defineCommand({
     object({
       remote: withDefault(
         option(...remoteOptionNames, remoteOptionValue, {
-          description: message`The remote to push the notes to.`,
+          description: message`The remote to push the results to.`,
         }),
         "origin",
       ),
-      disableProvenance: option("--no-provenance", {
-        description: message`Do not push provenance information.`,
-      }),
-      enabledTasks: enabledTasksOption,
+      commits: multiple(
+        option("--commit", string({ metavar: "COMMIT" }), {
+          description: message`The commit(s) whose results to push. Defaults to HEAD. (can be specified multiple times)`,
+        }),
+      ),
     }),
   ),
   metadata: {
-    description: message`Push the results attached to the HEAD commit to a remote.`,
+    description: message`Push the stored results for one or more commits to a remote.`,
   },
-  handler: async ({
-    projectDir,
-    configFilePath,
-    remote,
-    disableProvenance,
-    enabledTasks,
-    ref,
-  }) => {
-    const $ = execa({ cwd: projectDir, stdout: "pipe", stdin: "inherit" });
-    const config = await loadConfig(projectDir, configFilePath);
+  handler: async ({ projectDir, remote, commits: commitArgs }) => {
+    const git = createGit({ cwd: projectDir });
 
-    assertTasksDefined(config, enabledTasks);
+    const refspecs = new Set<string>();
 
-    const refs: string[] = [];
-
-    for (const [taskId, taskDef] of Object.entries(config.tasks)) {
-      if (!isTaskEnabled(enabledTasks, taskId)) continue;
-
-      for (const [resultId, value] of Object.entries(taskDef.store)) {
-        if (!value) continue;
-
-        const hasNote = (namespace: string) =>
-          $`git notes --ref ${namespace} list ${ref}`.then(
-            () => true,
-            () => false,
-          );
-
-        const [hasResult, hasProvenance] = await Promise.all([
-          hasNote(resultNoteNamespace(taskId, resultId)),
-          disableProvenance
-            ? Promise.resolve(false)
-            : hasNote(provenanceNoteNamespace(taskId, resultId)),
-        ]);
-
-        if (!hasResult) continue;
-
-        refs.push(resultNoteRef(taskId, resultId));
-        if (hasProvenance) {
-          refs.push(provenanceNoteRef(taskId, resultId));
-        }
+    for (const rev of commitArgs.length > 0 ? commitArgs : ["HEAD"]) {
+      const sourceCommit = await git.revParse(`${rev}^{commit}`);
+      if (sourceCommit === null) {
+        throw new CliError(message`${rev} is not a commit.`);
       }
+
+      if ((await readResults(git, sourceCommit)) === null) {
+        throw new CliError(
+          message`There are no results stored for ${sourceCommit}. Run ${commandLine(`${binaryName} attach`)} on it first.`,
+        );
+      }
+
+      // Forced, so that re-attaching a commit (e.g. re-running a CI job)
+      // replaces the results stored for it.
+      const ref = resultsRef(sourceCommit);
+      refspecs.add(`+${ref}:${ref}`);
     }
 
-    if (refs.length === 0) return;
+    await git.push(remote, [...refspecs]).catch((cause: unknown) => {
+      throw new CliError(message`Could not push the results to ${remote}.`, {
+        cause,
+      });
+    });
 
-    const refspecs = refs.toSorted().map((r) => `${r}:${r}`);
-    await $`git push ${remote} ${refspecs}`;
+    printMessage(
+      message`Pushed the results for ${text(String(refspecs.size))} commit(s) to ${remote}.`,
+    );
   },
 });

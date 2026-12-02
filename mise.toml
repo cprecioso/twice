@@ -1,8 +1,9 @@
 [tools]
 node = "lts"
+"aqua:yarnpkg/berry" = "latest"
 
 [shell_alias]
 twice = "yarn run -TB twice"
 
-[settings]
-idiomatic_version_file_enable_tools = ["yarn"]
+[deps]
+yarn.auto = true

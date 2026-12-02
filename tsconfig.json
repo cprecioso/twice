@@ -1,4 +1,7 @@
 {
   "include": ["src/**/*"],
-  "extends": "@cprecioso/tsconfig/bundler"
+  "extends": "@cprecioso/tsconfig/bundler",
+  "compilerOptions": {
+    "exactOptionalPropertyTypes": true
+  }
 }
