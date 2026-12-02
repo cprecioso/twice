@@ -32,14 +32,11 @@ import {
   getFirstEnabledProvider,
   getGenerateProvenance,
 } from "../lib/provenance/providers";
-import { detectRef, refOption } from "../lib/ref";
 import {
-  assertValidRefName,
   commitResults,
   provenanceFileName,
-  readResultsTip,
   resultPath,
-  twiceRef,
+  resultsRef,
   writeResultsTree,
 } from "../lib/store";
 
@@ -56,18 +53,16 @@ export default defineCommand({
         false,
       ),
       provenance: provenanceOption,
-      ref: refOption,
     }),
   ),
   metadata: {
-    description: message`Run the configured tasks and store their results for the current ref.`,
+    description: message`Run the configured tasks and store their results for the HEAD commit.`,
   },
   handler: async ({
     projectDir,
     configFilePath,
     ignoreDirty,
     provenance: provenanceArg,
-    ref: refArg,
   }) => {
     const $ = execa({ cwd: projectDir, stdout: "pipe", stdin: "inherit" });
 
@@ -91,9 +86,6 @@ export default defineCommand({
       cwd: projectDir,
       env: await gitIdentityEnv(projectDir),
     });
-
-    const refName = refArg ?? (await detectRef(git));
-    await assertValidRefName(git, refName);
 
     const sourceCommit = await git.revParse("HEAD^{commit}");
     if (sourceCommit === null) {
@@ -144,17 +136,11 @@ export default defineCommand({
       taskTrees.set(taskId, await store.writeTree());
     }
 
-    const parent = await readResultsTip(git, refName);
     const tree = await writeResultsTree(git, taskTrees);
-    const commit = await commitResults(git, {
-      refName,
-      sourceCommit,
-      tree,
-      parent,
-    });
+    await commitResults(git, { sourceCommit, tree });
 
     printMessage(
-      message`Stored the results for ${refName} in ${twiceRef(refName)} (${commit}).`,
+      message`Stored the results for ${sourceCommit} in ${resultsRef(sourceCommit)}.`,
     );
   },
 });

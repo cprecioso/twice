@@ -1,7 +1,7 @@
 // oxlint-disable no-await-in-loop
 
 import { message } from "@optique/core/message";
-import { execa, ExecaError } from "execa";
+import { execa } from "execa";
 import * as path from "node:path";
 import type { Readable } from "node:stream";
 import { CliError } from "../error";
@@ -21,13 +21,6 @@ export interface TreeEntry {
    * from or will be written to.
    */
   path: string;
-}
-
-export interface CommitAuthor {
-  name: string;
-  email: string;
-  /** A date in any format git accepts, e.g. its raw `<timestamp> <offset>`. */
-  date: string;
 }
 
 const treeMode = "040000";
@@ -63,17 +56,6 @@ export const createGit = ({
     })`git rev-parse --verify --quiet ${rev}`;
     return result.failed ? null : result.stdout.trim();
   };
-
-  /** The short name of the ref a symbolic ref points to, or `null`. */
-  const symbolicRef = async (name: string): Promise<string | null> => {
-    const result = await $({
-      reject: false,
-    })`git symbolic-ref --quiet --short ${name}`;
-    return result.failed ? null : result.stdout.trim();
-  };
-
-  const isValidRef = async (ref: string) =>
-    !(await $({ reject: false })`git check-ref-format ${ref}`).failed;
 
   /** Writes a blob with the given content. */
   const hashObject = async (
@@ -179,103 +161,24 @@ export const createGit = ({
     return root!;
   };
 
+  /** Writes a parentless commit of `tree`. */
   const commitTree = async ({
     tree,
-    parents = [],
     message: commitMessage,
-    author,
   }: {
     tree: Oid;
-    parents?: readonly Oid[];
     message: string;
-    author?: CommitAuthor;
   }): Promise<Oid> => {
-    const authorEnv = author
-      ? {
-          GIT_AUTHOR_NAME: author.name,
-          GIT_AUTHOR_EMAIL: author.email,
-          GIT_AUTHOR_DATE: author.date,
-        }
-      : {};
-
     const { stdout } = await $({
       input: commitMessage,
-      env: { ...env, ...authorEnv },
-    })`git commit-tree --no-gpg-sign ${parents.flatMap((p) => ["-p", p])} -F - ${tree}`;
+    })`git commit-tree --no-gpg-sign -F - ${tree}`;
 
     return stdout.trim();
   };
 
-  const readCommit = async (
-    oid: Oid,
-  ): Promise<{ author: CommitAuthor; message: string }> => {
-    const { stdout } = await $({
-      stripFinalNewline: false,
-    })`git cat-file commit ${oid}`;
-
-    const separator = stdout.indexOf("\n\n");
-    const headers = stdout.slice(0, separator).split("\n");
-    const authorLine = headers.find((header) => header.startsWith("author "));
-    const match =
-      authorLine && /^author (.*) <(.*)> (\d+ [+-]\d{4})$/.exec(authorLine);
-    if (!match) throw new Error(`Could not parse the author of commit ${oid}`);
-
-    return {
-      author: { name: match[1]!, email: match[2]!, date: match[3]! },
-      message: stdout.slice(separator + 2),
-    };
-  };
-
-  /**
-   * Points `ref` at `newOid`, verifying that it currently points at `oldOid`
-   * (or that it doesn't exist, if `oldOid` is `null`).
-   */
-  const updateRef = async (ref: string, newOid: Oid, oldOid: Oid | null) => {
-    const command =
-      oldOid === null
-        ? `create ${ref} ${newOid}`
-        : `update ${ref} ${newOid} ${oldOid}`;
-    await $({ input: `${command}\n` })`git update-ref --stdin`;
-  };
-
-  const isAncestor = async (ancestor: Oid, descendant: Oid) => {
-    try {
-      await $`git merge-base --is-ancestor ${ancestor} ${descendant}`;
-      return true;
-    } catch (error) {
-      if (error instanceof ExecaError && error.exitCode === 1) return false;
-      throw error;
-    }
-  };
-
-  /** The commits in `range`, following first parents, oldest first. */
-  const revList = async (range: string): Promise<Oid[]> =>
-    lines((await $`git rev-list --reverse --first-parent ${range}`).stdout);
-
-  /** The object ids the given refs point to on a remote (absent if missing). */
-  const lsRemote = async (
-    remote: string,
-    refs: readonly string[],
-  ): Promise<Map<string, Oid>> => {
-    if (refs.length === 0) return new Map();
-
-    const { stdout } = await $`git ls-remote --refs ${remote} ${refs}`;
-    const wanted = new Set(refs);
-
-    return new Map(
-      lines(stdout).flatMap((line) => {
-        const [oid, ref] = line.split("\t");
-        return oid && ref && wanted.has(ref) ? [[ref, oid] as const] : [];
-      }),
-    );
-  };
-
-  /** Fetches a ref from a remote, without touching any local ref. */
-  const fetchRef = async (remote: string, ref: string): Promise<Oid> => {
-    await $`git fetch --refmap= ${remote} ${ref}`;
-    const oid = await revParse("FETCH_HEAD");
-    if (oid === null) throw new Error(`git fetch did not record ${ref}`);
-    return oid;
+  /** Points `ref` at `newOid`, creating or overwriting it. */
+  const updateRef = async (ref: string, newOid: Oid) => {
+    await $`git update-ref ${ref} ${newOid}`;
   };
 
   const push = async (remote: string, refspecs: readonly string[]) => {
@@ -284,18 +187,11 @@ export const createGit = ({
 
   return {
     revParse,
-    symbolicRef,
-    isValidRef,
     hashObject,
     hashObjectPaths,
     writeTree,
     commitTree,
-    readCommit,
     updateRef,
-    isAncestor,
-    revList,
-    lsRemote,
-    fetchRef,
     push,
   };
 };
