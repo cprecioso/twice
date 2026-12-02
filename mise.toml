@@ -4,3 +4,6 @@ node = "lts"
 
 [shell_alias]
 twice = "yarn run -TB twice"
+
+[deps]
+yarn.auto = true
