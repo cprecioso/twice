@@ -10,7 +10,6 @@
     "name": "Carlos Precioso",
     "url": "https://github.com/cprecioso"
   },
-  "packageManager": "yarn@4.18.0",
   "bin": "./dist/bin.mjs",
   "imports": {
     "#/package.json": "./package.json",
