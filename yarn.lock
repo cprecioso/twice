@@ -145,10 +145,10 @@ __metadata:
     c12: "npm:^4.0.0-rc.4"
     execa: "npm:^10.2.1"
     oxlint: "npm:^1.95.0"
-    prettier: "npm:^3.10.1"
-    prettier-plugin-organize-imports: "npm:^4.3.0"
-    prettier-plugin-pkg: "npm:^0.22.1"
-    prettier-plugin-sh: "npm:^0.20.2"
+    prettier: "npm:3.10.1"
+    prettier-plugin-organize-imports: "npm:4.3.0"
+    prettier-plugin-pkg: "npm:0.22.1"
+    prettier-plugin-sh: "npm:0.20.2"
     publint: "npm:^0.3.25"
     std-env: "npm:^4.3.0"
     tar: "npm:^7.5.23"
@@ -2265,7 +2265,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prettier-plugin-organize-imports@npm:^4.3.0":
+"prettier-plugin-organize-imports@npm:4.3.0":
   version: 4.3.0
   resolution: "prettier-plugin-organize-imports@npm:4.3.0"
   peerDependencies:
@@ -2279,7 +2279,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prettier-plugin-pkg@npm:^0.22.1":
+"prettier-plugin-pkg@npm:0.22.1":
   version: 0.22.1
   resolution: "prettier-plugin-pkg@npm:0.22.1"
   peerDependencies:
@@ -2288,7 +2288,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prettier-plugin-sh@npm:^0.20.2":
+"prettier-plugin-sh@npm:0.20.2":
   version: 0.20.2
   resolution: "prettier-plugin-sh@npm:0.20.2"
   dependencies:
@@ -2300,7 +2300,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prettier@npm:^3.10.1":
+"prettier@npm:3.10.1":
   version: 3.10.1
   resolution: "prettier@npm:3.10.1"
   bin:
