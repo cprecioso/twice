@@ -23,11 +23,11 @@ const taskIdSchema = z
   .string()
   .refine(
     (taskId) =>
+      taskId !== "" &&
       taskId !== "." &&
       taskId !== ".." &&
-      !/[/\0\n]/.test(taskId) &&
       taskId.trim() === taskId &&
-      taskId !== "",
+      !/[/\0\n]/.test(taskId),
     {
       error:
         "Task ids cannot be empty, be '.' or '..', contain slashes, NUL characters or line breaks, or start or end with whitespace",

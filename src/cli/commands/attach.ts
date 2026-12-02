@@ -94,7 +94,7 @@ export default defineCommand({
 
     const generateProvenance = await discoverProvenanceProvider(provenanceArg);
 
-    const taskTrees = new Map<string, Oid | null>();
+    const taskTrees = new Map<string, Oid>();
 
     for (const [taskId, taskDef] of Object.entries(config.tasks)) {
       const store = makeResultStore({ git, taskId, generateProvenance });
@@ -133,7 +133,8 @@ export default defineCommand({
       if (taskDef.store.files)
         await store.files("files", taskDef.store.files.glob, projectDir);
 
-      taskTrees.set(taskId, await store.writeTree());
+      const taskTree = await store.writeTree();
+      if (taskTree !== null) taskTrees.set(taskId, taskTree);
     }
 
     const tree = await writeResultsTree(git, taskTrees);

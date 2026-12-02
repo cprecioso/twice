@@ -16,7 +16,7 @@ export const resultsRef = (sourceCommit: Oid) =>
 const resultsDir = "results";
 
 /** The directory of the results tree that holds a task's results. */
-export const taskDir = (taskId: string) => `${resultsDir}/${taskId}`;
+const taskDir = (taskId: string) => `${resultsDir}/${taskId}`;
 
 /** The path of a task's result within the results tree. */
 export const resultPath = (taskId: string, resultId: string) =>
@@ -30,19 +30,19 @@ export const provenanceFileName = (resultId: string) =>
 export const readResults = (git: Git, sourceCommit: Oid) =>
   git.revParse(`${resultsRef(sourceCommit)}^{commit}`);
 
-/** Task id → tree holding the task's results, or `null` if it has none. */
-export type TaskTrees = ReadonlyMap<string, Oid | null>;
-
-/** Writes a results tree holding the given tasks' results. */
+/** Writes a results tree from a map of task id → tree of its results. */
 export const writeResultsTree = (
   git: Git,
-  taskTrees: TaskTrees,
+  taskTrees: ReadonlyMap<string, Oid>,
 ): Promise<Oid> =>
   git.writeTree(
-    [...taskTrees].flatMap(([taskId, oid]): TreeEntry[] =>
-      oid === null
-        ? []
-        : [{ mode: "040000", type: "tree", oid, path: taskDir(taskId) }],
+    [...taskTrees].map(
+      ([taskId, oid]): TreeEntry => ({
+        mode: "040000",
+        type: "tree",
+        oid,
+        path: taskDir(taskId),
+      }),
     ),
   );
 
