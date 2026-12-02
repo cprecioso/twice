@@ -1,9 +1,9 @@
-import { t as CliError } from "./error-CBVDOF4e.mjs";
 import { lineBreak, message, text } from "@optique/core/message";
-import "execa";
 import * as c12 from "c12";
 import * as z from "zod";
-//#region package.json
+import { t as CliError } from "./error-Bn218fAL.mjs";
+import "execa";
+// package.json
 var name = "@cprecioso/twice";
 var version = "0.1.0";
 var description = "Store and compare CI results between commits";
@@ -12,11 +12,9 @@ var author = {
 	"name": "Carlos Precioso",
 	"url": "https://github.com/cprecioso"
 };
-//#endregion
-//#region src/cli/lib/runnable.ts
+// src/cli/lib/runnable.ts
 const runnableSchema = z.compile(z.string().brand());
-//#endregion
-//#region src/cli/config.ts
+// src/cli/config.ts
 const binaryName = name.split("/").at(-1);
 const globSchema = z.compile(z.union([z.string().transform((p) => [p]), z.string().array()]));
 /**
@@ -37,8 +35,8 @@ const loadConfig = async (projectDir, configFile) => {
 	const { config } = await c12.loadConfig({
 		name: binaryName,
 		globalRc: false,
-		configFile,
-		cwd: projectDir
+		cwd: projectDir,
+		...configFile ? { configFile } : {}
 	});
 	const result = configSchema.safeParse(config);
 	if (result.success) return result.data;
@@ -48,7 +46,6 @@ const loadConfig = async (projectDir, configFile) => {
 		return parts;
 	})}`, { cause: result.error });
 };
-//#endregion
 export { bugs as a, author as i, defineConfig as n, description as o, loadConfig as r, version as s, binaryName as t };
 
-//# sourceMappingURL=config-BT1VsNa7.mjs.map
+//# sourceMappingURL=config-DFYGCOdH.mjs.map

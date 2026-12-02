@@ -1,29 +1,28 @@
 #!/usr/bin/env node
-import { a as bugs, i as author, o as description, r as loadConfig, s as version, t as binaryName } from "./config-BT1VsNa7.mjs";
-import { t as CliError } from "./error-CBVDOF4e.mjs";
+import { a as bugs, i as author, o as description, r as loadConfig, s as version, t as binaryName } from "./config-DFYGCOdH.mjs";
 import { commandLine, message, optionNames, text, url } from "@optique/core/message";
 import { commandsFromModules, defineCommand, runProgram } from "@optique/discover";
-import { path, printError } from "@optique/run";
+import { path as path$1, printError } from "@optique/run";
 import { inspect, styleText } from "node:util";
 import * as optique from "@optique/core";
 import { choice, dependency, flag, map, merge, message as message$1, multiple, object, option, optionNames as optionNames$1, optional, or, string, text as text$1, values as values$1, withDefault } from "@optique/core";
 import { ExecaError, execa } from "execa";
-import * as path$2 from "node:path";
-import path$1 from "node:path";
-import * as z from "zod";
+import { t as CliError } from "./error-Bn218fAL.mjs";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { Transform } from "node:stream";
+import path$2, * as path from "node:path";
+import * as z from "zod";
 import * as fs from "node:fs/promises";
 import { gitRemote } from "@optique/git";
-//#region src/cli/global.ts
+// src/cli/global.ts
 const projectDirOptionNames = ["-p", "--project"];
 const configFilePathOptionNames = ["-c", "--config"];
-const projectDirDependency = dependency(path({
+const projectDirDependency = dependency(path$1({
 	type: "directory",
 	mustExist: true
 }));
-const configFilePathDependency = dependency(path({
+const configFilePathDependency = dependency(path$1({
 	type: "file",
 	mustExist: true
 }));
@@ -31,8 +30,7 @@ const globalOptions = object({
 	projectDir: withDefault(option(...projectDirOptionNames, projectDirDependency, { description: message$1`The path to the project directory.` }), "."),
 	configFilePath: optional(option(...configFilePathOptionNames, configFilePathDependency, { description: message$1`The path to the configuration file.` }))
 });
-//#endregion
-//#region src/cli/lib/digest.ts
+// src/cli/lib/digest.ts
 /**
 * Passes `input` through unchanged while computing its SHA-256. Call `digest`
 * once the returned stream has been fully consumed.
@@ -53,9 +51,8 @@ const sha256File = async (filePath) => {
 	for await (const chunk of createReadStream(filePath)) hasher.update(chunk);
 	return hasher.digest("hex");
 };
-//#endregion
-//#region src/cli/lib/files.ts
-const toPosix = (p) => p.split(path$2.sep).join(path$2.posix.sep);
+// src/cli/lib/files.ts
+const toPosix = (p) => p.split(path.sep).join(path.posix.sep);
 /**
 * The regular files matched by `globs` (relative to `cwd`), sorted by path.
 * Matched directories are included recursively. Symlinks are followed.
@@ -63,7 +60,7 @@ const toPosix = (p) => p.split(path$2.sep).join(path$2.posix.sep);
 const collectFiles = async (cwd, globs) => {
 	const files = /* @__PURE__ */ new Map();
 	const visit = async (relPath, { recurse }) => {
-		const absPath = path$2.join(cwd, relPath);
+		const absPath = path.join(cwd, relPath);
 		const stat = await fs.stat(absPath);
 		if (stat.isFile()) {
 			const posixPath = toPosix(relPath);
@@ -78,31 +75,29 @@ const collectFiles = async (cwd, globs) => {
 			});
 			for (const entry of entries) {
 				if (!entry.isFile() && !entry.isSymbolicLink()) continue;
-				const entryPath = path$2.join(entry.parentPath, entry.name);
-				await visit(path$2.relative(cwd, entryPath), { recurse: false });
+				const entryPath = path.join(entry.parentPath, entry.name);
+				await visit(path.relative(cwd, entryPath), { recurse: false });
 			}
 		}
 	};
 	for await (const match of fs.glob([...globs], { cwd })) await visit(match, { recurse: true });
 	return [...files.values()].toSorted((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 };
-//#endregion
-//#region src/cli/lib/format.ts
+// src/cli/lib/format.ts
 const messageOptions = {
 	colors: process.stderr.isTTY,
 	quotes: !process.stderr.isTTY
 };
-const formatMessage$1 = (msg) => optique.formatMessage(msg, messageOptions);
+const formatMessage = (msg) => optique.formatMessage(msg, messageOptions);
 /** Prints an informational message to stderr. */
 const printMessage = (msg) => {
-	console.error(formatMessage$1(msg));
+	console.error(formatMessage(msg));
 };
-//#endregion
-//#region src/cli/lib/git.ts
+// src/cli/lib/git.ts
 const treeMode = "040000";
 /** The directory an entry path lives in; `""` for the root. */
 const parentDir = (entryPath) => {
-	const dir = path$2.posix.dirname(entryPath);
+	const dir = path.posix.dirname(entryPath);
 	return dir === "." ? "" : dir;
 };
 const depthOf = (dir) => dir === "" ? 0 : dir.split("/").length;
@@ -170,7 +165,7 @@ const createGit = ({ cwd, env = {} }) => {
 			ensureDir(dir);
 			dirs.get(dir).push({
 				...entry,
-				path: path$2.posix.basename(entry.path)
+				path: path.posix.basename(entry.path)
 			});
 		}
 		const byDepth = Map.groupBy(dirs.keys(), depthOf);
@@ -185,7 +180,7 @@ const createGit = ({ cwd, env = {} }) => {
 					mode: treeMode,
 					type: "tree",
 					oid,
-					path: path$2.posix.basename(dir)
+					path: path.posix.basename(dir)
 				});
 			}
 		}
@@ -277,8 +272,7 @@ const createGit = ({ cwd, env = {} }) => {
 		push
 	};
 };
-//#endregion
-//#region src/cli/lib/git-identity.ts
+// src/cli/lib/git-identity.ts
 const fallbackName = "twice";
 const fallbackEmail = "twice@todone.run";
 /**
@@ -301,8 +295,7 @@ const gitIdentityEnv = async (cwd) => {
 	}
 	return env;
 };
-//#endregion
-//#region src/cli/lib/provenance/base.ts
+// src/cli/lib/provenance/base.ts
 const subjectSchema = z.object({
 	name: z.string(),
 	sha256: z.hash("sha256")
@@ -319,10 +312,9 @@ const providerSchema = z.object({
 	enable: enableSchema,
 	generateProvenance: generateProvenanceSchema
 });
-//#endregion
-//#region src/cli/lib/provenance/providers.ts
-const allProviders = /* #__PURE__ */ Object.assign({ "./providers/github.ts": () => import("./github-BSfdJ3Rf.mjs") });
-const providerIds = Object.keys(allProviders).map((key) => path$1.basename(key, ".ts"));
+// src/cli/lib/provenance/providers.ts
+const allProviders = /* #__PURE__ */ Object.assign({ "./providers/github.ts": () => import("./github-CBCGosri.mjs") });
+const providerIds = Object.keys(allProviders).map((key) => path$2.basename(key, ".ts"));
 const getProvider = async (id) => {
 	const lazyProvider = allProviders[`./providers/${id}.ts`];
 	if (!lazyProvider) throw new CliError(message`Provider with id ${id} not found`);
@@ -351,11 +343,9 @@ const getFirstEnabledProvider = async () => {
 		throw error;
 	}
 };
-//#endregion
-//#region src/cli/lib/provenance/index.ts
+// src/cli/lib/provenance/index.ts
 const provenanceOption = optional(or(option("--provenance", choice(providerIds, { metavar: "PROVIDER" }), { description: message`The provenance provider to use. By default, it's disabled locally, and enabled if a supported platform is detected.` }), map(flag("--no-provenance", { description: message`Always disable provenance.` }), () => false)));
-//#endregion
-//#region src/cli/lib/ref.ts
+// src/cli/lib/ref.ts
 const refOptionNames = ["--ref"];
 const refValue = string({ metavar: "REF" });
 /** Selects the ref results are stored for, e.g. `main`. */
@@ -368,8 +358,7 @@ const detectRef = async (git) => {
 	if (branch === null) throw new CliError(message`HEAD is not on a branch. Use ${optionNames(refOptionNames)} to specify the ref the results belong to.`);
 	return branch;
 };
-//#endregion
-//#region src/cli/lib/store.ts
+// src/cli/lib/store.ts
 /**
 * The ref under which the results for `refName` are stored. It points to a
 * chain of commits, one per `attach` run, each a snapshot of the results of
@@ -439,8 +428,7 @@ const replayResults = async (git, onto, commits) => {
 	}
 	return base;
 };
-//#endregion
-//#region src/cli/commands/attach.ts
+// src/cli/commands/attach.ts
 const ignoreDirtyOptionNames = ["--ignore-dirty"];
 var attach_default = defineCommand({
 	parser: merge(globalOptions, object({
@@ -456,7 +444,7 @@ var attach_default = defineCommand({
 			stdin: "inherit"
 		});
 		if (!ignoreDirty) {
-			if (await $`git diff --quiet`.then(() => false, () => true)) throw new CliError(message$1`Working directory ${projectDir} is dirty. Use ${optionNames$1(ignoreDirtyOptionNames)} to override.`);
+			if (await $`git diff --quiet HEAD`.then(() => false, () => true)) throw new CliError(message$1`Working directory ${projectDir} is dirty. Use ${optionNames$1(ignoreDirtyOptionNames)} to override.`);
 		}
 		const config = await loadConfig(projectDir, configFilePath);
 		const git = createGit({
@@ -553,7 +541,7 @@ const makeResultStore = ({ git, taskId, generateProvenance }) => {
 				addBlob(`${resultId}/${file.path}`, oids[i], file.mode);
 				if (generateProvenance) subjects.push({
 					name: `${resultPath(taskId, resultId)}/${file.path}`,
-					sha256: await sha256File(path$2.join(cwd, file.path))
+					sha256: await sha256File(path.join(cwd, file.path))
 				});
 			}
 			await addProvenance(resultId, subjects);
@@ -571,8 +559,7 @@ const discoverProvenanceProvider = async (arg) => {
 	}
 	return await getGenerateProvenance(providerId);
 };
-//#endregion
-//#region src/cli/commands/push.ts
+// src/cli/commands/push.ts
 const remoteOptionNames = ["-r", "--remote"];
 const remoteOptionValue = projectDirDependency.deriveAsync({
 	metavar: "REMOTE",
@@ -625,8 +612,7 @@ var push_default = defineCommand({
 		}
 	}
 });
-//#endregion
-//#region src/cli/commands.ts
+// src/cli/commands.ts
 var commands_default = commandsFromModules(/* #__PURE__ */ Object.assign({
 	"./commands/attach.ts": attach_default,
 	"./commands/push.ts": push_default
@@ -634,8 +620,7 @@ var commands_default = commandsFromModules(/* #__PURE__ */ Object.assign({
 	base: "./commands/",
 	extensions: [".ts"]
 });
-//#endregion
-//#region src/bin.entry.ts
+// src/bin.entry.ts
 try {
 	await runProgram({
 		commands: commands_default,
@@ -667,7 +652,6 @@ try {
 	console.error("\n" + styleText("dim", inspect(err)));
 	process.exitCode = exitCode;
 }
-//#endregion
 export {};
 
 //# sourceMappingURL=bin.mjs.map

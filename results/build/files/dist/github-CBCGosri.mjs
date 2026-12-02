@@ -1,8 +1,8 @@
-import { t as CliError } from "./error-CBVDOF4e.mjs";
-import { envVar, message, values } from "@optique/core/message";
 import { attestProvenance } from "@actions/attest";
+import { envVar, message, values } from "@optique/core/message";
 import { provider } from "std-env";
-//#region src/cli/lib/provenance/providers/github.ts
+import { t as CliError } from "./error-Bn218fAL.mjs";
+// src/cli/lib/provenance/providers/github.ts
 const GITHUB_TOKEN_ENV_VAR_NAME = "GITHUB_TOKEN";
 const getGitHubToken = () => {
 	const token = process.env[GITHUB_TOKEN_ENV_VAR_NAME];
@@ -25,7 +25,6 @@ const generateProvenance = async function generateProvenance(subjects) {
 		throw new CliError(message`Failed to generate provenance for ${values(subjects.map((subject) => subject.name))}`, { cause });
 	}
 };
-//#endregion
 export { enable, generateProvenance };
 
-//# sourceMappingURL=github-BSfdJ3Rf.mjs.map
+//# sourceMappingURL=github-CBCGosri.mjs.map

@@ -1,6 +1,5 @@
 import * as c12 from "c12";
 import * as z from "zod";
-//#region src/cli/config.d.ts
 declare const globSchema: z.ZodUnion<readonly [z.ZodPipe<z.ZodString, z.ZodTransform<string[], string>>, z.ZodArray<z.ZodString>]>;
 type GlobInput = z.input<typeof globSchema>;
 declare const configSchema: z.ZodObject<{
@@ -28,10 +27,7 @@ export declare const defineConfig: c12.DefineConfig<{
     } & Partial<Record<"exitCode" | "stderr" | "stdout", boolean | undefined>>;
   }>;
 }, c12.ConfigLayerMeta>;
-//#endregion
-//#region src/cli/lib/runnable.d.ts
 declare const runnableSchema: z.core.$ZodBranded<z.ZodString, "Runnable", "out">;
 type RunnableInput = z.input<typeof runnableSchema>;
-//#endregion
 export type { ConfigInput as Config, GlobInput as Glob, RunnableInput as Runnable };
 //# sourceMappingURL=config.d.mts.map
