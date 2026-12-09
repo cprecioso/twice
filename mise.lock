@@ -36,34 +36,34 @@ checksum = "sha256:7f8cb5585b380e593928948c25f94dedea987f5f5a8d51fbbf3b2a1511cc8
 url = "https://nodejs.org/dist/v24.23.0/node-v24.23.0-win-x64.zip"
 
 [[tools.yarn]]
-version = "4.18.0"
+version = "4.19.0"
 backend = "aqua:yarnpkg/berry"
-specifiers = ["4.18.0"]
+specifiers = ["4.19.0"]
 
 [tools.yarn."platforms.linux-arm64"]
-checksum = "sha256:fb8b1d20be72a0b544a35bcec4c7ed0ff55a9b173c01f191b02ba164b2051db5"
-url = "https://repo.yarnpkg.com/4.18.0/packages/yarnpkg-cli/bin/yarn.js"
+checksum = "sha256:070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163"
+url = "https://repo.yarnpkg.com/4.19.0/packages/yarnpkg-cli/bin/yarn.js"
 
 [tools.yarn."platforms.linux-arm64-musl"]
-checksum = "sha256:fb8b1d20be72a0b544a35bcec4c7ed0ff55a9b173c01f191b02ba164b2051db5"
-url = "https://repo.yarnpkg.com/4.18.0/packages/yarnpkg-cli/bin/yarn.js"
+checksum = "sha256:070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163"
+url = "https://repo.yarnpkg.com/4.19.0/packages/yarnpkg-cli/bin/yarn.js"
 
 [tools.yarn."platforms.linux-x64"]
-checksum = "sha256:fb8b1d20be72a0b544a35bcec4c7ed0ff55a9b173c01f191b02ba164b2051db5"
-url = "https://repo.yarnpkg.com/4.18.0/packages/yarnpkg-cli/bin/yarn.js"
+checksum = "sha256:070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163"
+url = "https://repo.yarnpkg.com/4.19.0/packages/yarnpkg-cli/bin/yarn.js"
 
 [tools.yarn."platforms.linux-x64-musl"]
-checksum = "sha256:fb8b1d20be72a0b544a35bcec4c7ed0ff55a9b173c01f191b02ba164b2051db5"
-url = "https://repo.yarnpkg.com/4.18.0/packages/yarnpkg-cli/bin/yarn.js"
+checksum = "sha256:070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163"
+url = "https://repo.yarnpkg.com/4.19.0/packages/yarnpkg-cli/bin/yarn.js"
 
 [tools.yarn."platforms.macos-arm64"]
-checksum = "sha256:fb8b1d20be72a0b544a35bcec4c7ed0ff55a9b173c01f191b02ba164b2051db5"
-url = "https://repo.yarnpkg.com/4.18.0/packages/yarnpkg-cli/bin/yarn.js"
+checksum = "blake3:919823a8ec14704a74fbab69e751195318be3abaf49df1a008e0d84c15b26bfc"
+url = "https://repo.yarnpkg.com/4.19.0/packages/yarnpkg-cli/bin/yarn.js"
 
 [tools.yarn."platforms.macos-x64"]
-checksum = "sha256:fb8b1d20be72a0b544a35bcec4c7ed0ff55a9b173c01f191b02ba164b2051db5"
-url = "https://repo.yarnpkg.com/4.18.0/packages/yarnpkg-cli/bin/yarn.js"
+checksum = "sha256:070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163"
+url = "https://repo.yarnpkg.com/4.19.0/packages/yarnpkg-cli/bin/yarn.js"
 
 [tools.yarn."platforms.windows-x64"]
-checksum = "sha256:fb8b1d20be72a0b544a35bcec4c7ed0ff55a9b173c01f191b02ba164b2051db5"
-url = "https://repo.yarnpkg.com/4.18.0/packages/yarnpkg-cli/bin/yarn.js"
+checksum = "sha256:070ffef2a2b6877cd871864c16e29e8dd64a1a69cb493aaf4836c9d53c143163"
+url = "https://repo.yarnpkg.com/4.19.0/packages/yarnpkg-cli/bin/yarn.js"
