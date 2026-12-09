@@ -1,5 +1,5 @@
 [tools]
-node = "lts"
+node = "24"
 
 [shell_alias]
 twice = "yarn run -TB twice"
