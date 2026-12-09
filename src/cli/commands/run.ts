@@ -1,7 +1,8 @@
 // oxlint-disable no-await-in-loop
 
-import { merge, message, object, optionNames } from "@optique/core";
+import { merge, message, object, option, optionNames } from "@optique/core";
 import { defineCommand } from "@optique/discover";
+import { gitRemote } from "@optique/git";
 import { execa } from "execa";
 import * as crypto from "node:crypto";
 import { glob } from "node:fs/promises";
@@ -9,7 +10,12 @@ import { Readable, Transform } from "node:stream";
 import * as tar from "tar";
 import { loadConfig } from "../config";
 import { CliError } from "../error";
-import { configOptions, ignoreDirtyOption, repoOptions } from "../global";
+import {
+  configOptions,
+  ignoreDirtyOption,
+  projectDirDependency,
+  repoOptions,
+} from "../global";
 import { gitIdentityEnv } from "../lib/git-identity";
 import { getProvider, provenanceOption } from "../lib/provenance";
 import type { ProvenanceProvider } from "../lib/provenance/base";
@@ -18,8 +24,21 @@ import {
   enabledTasksOption,
   isTaskEnabled,
   provenanceNoteNamespace,
+  provenanceNoteRef,
   resultNoteNamespace,
+  resultNoteRef,
 } from "../lib/tasks";
+
+const remoteOption = option(
+  "-r",
+  "--remote",
+  projectDirDependency.deriveAsync({
+    metavar: "REMOTE",
+    factory: (projectDir) => gitRemote({ dir: projectDir }),
+    defaultValue: () => "origin" as const,
+  }),
+  { description: message`The remote to push the notes to.` },
+).withDefault("origin");
 
 export default defineCommand({
   parser: merge(
@@ -28,6 +47,7 @@ export default defineCommand({
     object({
       enabledTasks: enabledTasksOption,
       provenance: provenanceOption,
+      remote: remoteOption,
     }),
   ),
   metadata: {
@@ -39,6 +59,7 @@ export default defineCommand({
     ignoreDirty,
     enabledTasks,
     provenance: provenanceArg,
+    remote,
     ref,
   }) => {
     const $ = execa({ cwd: projectDir, stdout: "pipe", stdin: "inherit" });
@@ -115,6 +136,41 @@ export default defineCommand({
 
         await runSubtask("glob", tarStream);
       }
+    }
+
+    if (provenanceProvider) {
+      const refs: string[] = [];
+
+      for (const [taskId, taskDef] of Object.entries(config.tasks)) {
+        if (!isTaskEnabled(enabledTasks, taskId)) continue;
+
+        for (const [resultId, value] of Object.entries(taskDef.store)) {
+          if (!value) continue;
+
+          const hasNote = (namespace: string) =>
+            $`git notes --ref ${namespace} list ${ref}`.then(
+              () => true,
+              () => false,
+            );
+
+          const [hasResult, hasProvenance] = await Promise.all([
+            hasNote(resultNoteNamespace(taskId, resultId)),
+            hasNote(provenanceNoteNamespace(taskId, resultId)),
+          ]);
+
+          if (!hasResult) continue;
+
+          refs.push(resultNoteRef(taskId, resultId));
+          if (hasProvenance) {
+            refs.push(provenanceNoteRef(taskId, resultId));
+          }
+        }
+      }
+
+      if (refs.length === 0) return;
+
+      const refspecs = refs.toSorted().map((r) => `${r}:${r}`);
+      await $`git push ${remote} ${refspecs}`;
     }
   },
 });

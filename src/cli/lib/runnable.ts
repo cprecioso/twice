@@ -1,7 +1,7 @@
 import { execa } from "execa";
 import * as z from "zod";
 
-export const runnableSchema = z.compile(z.string().brand<"Runnable">());
+export const runnableSchema = z.string().brand<"Runnable">();
 
 export type RunnableInput = z.input<typeof runnableSchema>;
 export type Runnable = z.infer<typeof runnableSchema>;

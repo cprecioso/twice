@@ -1,21 +1,13 @@
 import { message } from "@optique/core";
-import { mapKeys } from "es-toolkit";
-import * as path from "node:path";
 import { CliError } from "../../error";
-import type { ProvenanceProviderFactory } from "./base";
+import github from "./providers/github";
 
-export const ALL_PROVIDERS = mapKeys(
-  import.meta.glob<ProvenanceProviderFactory<any>>("./*", {
-    eager: true,
-    import: "default",
-    base: "./providers/",
-  }),
-  (_, key) => path.basename(key, path.extname(key)),
-);
+export const ALL_PROVIDERS = { github };
 
-export const providerIds: readonly string[] = Object.keys(ALL_PROVIDERS);
+export type ProviderId = keyof typeof ALL_PROVIDERS;
+export const providerIds = Object.keys(ALL_PROVIDERS) as readonly ProviderId[];
 
-export const getProviderFactory = (id: string) => {
+export const getProviderFactory = (id: ProviderId) => {
   const providerFactory = ALL_PROVIDERS[id];
   if (!providerFactory)
     throw new CliError(message`Provider with id ${id} not found`);

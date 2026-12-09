@@ -8,42 +8,41 @@ import { runnableSchema, type RunnableResult } from "./lib/runnable";
 
 export const binaryName = pkg.name.split("/").at(-1)!;
 
-export const globSchema = z.compile(
-  z.union([z.string().transform((p) => [p]), z.string().array()]),
-);
+const maybeArraySchema = <S extends z.ZodType>(schema: S) =>
+  z.union([schema.transform((value) => [value]), z.array(schema).min(1)]);
+
+export const globSchema = maybeArraySchema(z.string());
 
 export type GlobInput = z.input<typeof globSchema>;
 export type Glob = z.infer<typeof globSchema>;
 
-export const configSchema = z.compile(
-  z.object({
-    tasks: z.record(
-      z.string(),
-      z.object({
-        run: runnableSchema,
-        store: z
-          .object({
-            files: z
-              .object({
-                glob: globSchema,
-                compress: z.boolean().default(true),
-              })
-              .optional(),
-          })
-          .and(
-            z.record(
-              z.enum([
-                "exitCode",
-                "stderr",
-                "stdout",
-              ] satisfies UnionToTuple<RunnableResult>),
-              z.boolean().default(false),
-            ),
+export const configSchema = z.object({
+  tasks: z.record(
+    z.string(),
+    z.object({
+      run: runnableSchema,
+      store: z
+        .object({
+          files: z
+            .object({
+              glob: globSchema,
+              compress: z.boolean().default(true),
+            })
+            .optional(),
+        })
+        .and(
+          z.record(
+            z.enum([
+              "exitCode",
+              "stderr",
+              "stdout",
+            ] satisfies UnionToTuple<RunnableResult>),
+            z.boolean().default(false),
           ),
-      }),
-    ),
-  }),
-);
+        ),
+    }),
+  ),
+});
 
 export type ConfigInput = z.input<typeof configSchema>;
 export type Config = z.infer<typeof configSchema>;
