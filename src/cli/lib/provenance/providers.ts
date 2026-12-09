@@ -1,5 +1,5 @@
 import { message } from "@optique/core/message";
-import path from "node:path";
+import * as path from "node:path";
 import { CliError } from "../../error";
 import { providerSchema, type ProviderId } from "./base";
 
