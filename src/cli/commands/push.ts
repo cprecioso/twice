@@ -4,7 +4,7 @@ import { defineCommand } from "@optique/discover";
 import { gitRemote } from "@optique/git";
 import { execa } from "execa";
 import { loadConfig } from "../config";
-import { globalOptions, projectDirDependency } from "../global";
+import { globalOptions, projectDirDependency, repoOptions } from "../global";
 import {
   assertTasksDefined,
   enabledTasksOption,
@@ -26,6 +26,7 @@ const remoteOptionValue = projectDirDependency.deriveAsync({
 export default defineCommand({
   parser: merge(
     globalOptions,
+    repoOptions,
     object({
       remote: withDefault(
         option(...remoteOptionNames, remoteOptionValue, {

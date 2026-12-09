@@ -1,13 +1,6 @@
 // oxlint-disable no-await-in-loop
 
-import {
-  merge,
-  message,
-  object,
-  option,
-  optionNames,
-  withDefault,
-} from "@optique/core";
+import { merge, message, object, optionNames } from "@optique/core";
 import { defineCommand } from "@optique/discover";
 import { execa } from "execa";
 import * as crypto from "node:crypto";
@@ -16,7 +9,7 @@ import { Readable, Transform } from "node:stream";
 import * as tar from "tar";
 import { loadConfig } from "../config";
 import { CliError } from "../error";
-import { globalOptions } from "../global";
+import { globalOptions, ignoreDirtyOptionNames, repoOptions } from "../global";
 import { gitIdentityEnv } from "../lib/git-identity";
 import { provenanceOption } from "../lib/provenance";
 import type { GenerateProvenance, ProviderId } from "../lib/provenance/base";
@@ -32,18 +25,11 @@ import {
   resultNoteNamespace,
 } from "../lib/tasks";
 
-const ignoreDirtyOptionNames = ["--ignore-dirty"] as const;
-
 export default defineCommand({
   parser: merge(
     globalOptions,
+    repoOptions,
     object({
-      ignoreDirty: withDefault(
-        option(...ignoreDirtyOptionNames, {
-          description: message`Run even if the working directory is dirty.`,
-        }),
-        false,
-      ),
       enabledTasks: enabledTasksOption,
       provenance: provenanceOption,
     }),

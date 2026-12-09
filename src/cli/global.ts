@@ -31,5 +31,16 @@ export const globalOptions = object({
       description: message`The path to the configuration file.`,
     }),
   ),
+});
+
+export const ignoreDirtyOptionNames = ["--ignore-dirty"] as const;
+
+export const repoOptions = object({
   ref: constant("HEAD"),
+  ignoreDirty: withDefault(
+    option(...ignoreDirtyOptionNames, {
+      description: message`Run even if the working directory is dirty.`,
+    }),
+    false,
+  ),
 });
