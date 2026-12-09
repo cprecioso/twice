@@ -9,7 +9,7 @@ import { Readable, Transform } from "node:stream";
 import * as tar from "tar";
 import { loadConfig } from "../config";
 import { CliError } from "../error";
-import { globalOptions, ignoreDirtyOptionNames, repoOptions } from "../global";
+import { configOptions, ignoreDirtyOption, repoOptions } from "../global";
 import { gitIdentityEnv } from "../lib/git-identity";
 import { provenanceOption } from "../lib/provenance";
 import type { GenerateProvenance, ProviderId } from "../lib/provenance/base";
@@ -27,7 +27,7 @@ import {
 
 export default defineCommand({
   parser: merge(
-    globalOptions,
+    configOptions,
     repoOptions,
     object({
       enabledTasks: enabledTasksOption,
@@ -55,7 +55,7 @@ export default defineCommand({
 
       if (isDirty) {
         throw new CliError(
-          message`Working directory ${projectDir} is dirty. Use ${optionNames(ignoreDirtyOptionNames)} to override.`,
+          message`Working directory ${projectDir} is dirty. Use ${optionNames([...ignoreDirtyOption.leadingNames])} to override.`,
         );
       }
     }

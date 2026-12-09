@@ -1,10 +1,10 @@
 // oxlint-disable no-await-in-loop
-import { merge, message, object, option, withDefault } from "@optique/core";
+import { merge, message, object, option } from "@optique/core";
 import { defineCommand } from "@optique/discover";
 import { gitRemote } from "@optique/git";
 import { execa } from "execa";
 import { loadConfig } from "../config";
-import { globalOptions, projectDirDependency, repoOptions } from "../global";
+import { configOptions, projectDirDependency, repoOptions } from "../global";
 import {
   assertTasksDefined,
   enabledTasksOption,
@@ -15,28 +15,28 @@ import {
   resultNoteRef,
 } from "../lib/tasks";
 
-const remoteOptionNames = ["-r", "--remote"] as const;
+const remoteOption = option(
+  "-r",
+  "--remote",
+  projectDirDependency.deriveAsync({
+    metavar: "REMOTE",
+    factory: (projectDir) => gitRemote({ dir: projectDir }),
+    defaultValue: () => "origin" as const,
+  }),
+  { description: message`The remote to push the notes to.` },
+).withDefault("origin");
 
-const remoteOptionValue = projectDirDependency.deriveAsync({
-  metavar: "REMOTE",
-  factory: (projectDir) => gitRemote({ dir: projectDir }),
-  defaultValue: () => "origin" as const,
+const disableProvenanceOption = option("--no-provenance", {
+  description: message`Do not push provenance information.`,
 });
 
 export default defineCommand({
   parser: merge(
-    globalOptions,
+    configOptions,
     repoOptions,
     object({
-      remote: withDefault(
-        option(...remoteOptionNames, remoteOptionValue, {
-          description: message`The remote to push the notes to.`,
-        }),
-        "origin",
-      ),
-      disableProvenance: option("--no-provenance", {
-        description: message`Do not push provenance information.`,
-      }),
+      remote: remoteOption,
+      disableProvenance: disableProvenanceOption,
       enabledTasks: enabledTasksOption,
     }),
   ),
