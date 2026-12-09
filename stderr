@@ -1,0 +1,6 @@
+
+ WARN  TypeScript Go is experimental. Some options will be unavailable.
+
+
+ WARN  The `tsgo` generator requires `compilerOptions.declarationMap: true` in your tsconfig file for source mappings. The plugin's `sourcemap` option does not override the tsconfig.
+
