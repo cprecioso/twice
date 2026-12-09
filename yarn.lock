@@ -144,6 +144,7 @@ __metadata:
     "@types/node": "npm:^24.19.4"
     "@types/semver": "npm:^7.8.0"
     c12: "npm:^4.0.0-rc.4"
+    es-toolkit: "npm:^1.53.2"
     execa: "npm:^10.2.1"
     oxlint: "npm:^1.96.0"
     prettier: "npm:^3.10.1"
@@ -156,7 +157,7 @@ __metadata:
     tar: "npm:^8.0.5"
     tsdown: "npm:^0.23.8"
     type-fest: "npm:^6.0.3"
-    typescript: "npm:^7.0.2"
+    typescript: "npm:^7.1.1-rc"
     zod: "npm:^4.6.7"
   bin:
     twice: ./dist/bin.mjs
@@ -816,142 +817,149 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript/typescript-aix-ppc64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-aix-ppc64@npm:7.0.2"
+"@typescript/typescript-aix-ppc64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-aix-ppc64@npm:7.1.1-rc"
   conditions: os=aix & cpu=ppc64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-darwin-arm64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-darwin-arm64@npm:7.0.2"
+"@typescript/typescript-android-arm64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-android-arm64@npm:7.1.1-rc"
+  conditions: os=android & cpu=arm64
+  languageName: node
+  linkType: hard
+
+"@typescript/typescript-darwin-arm64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-darwin-arm64@npm:7.1.1-rc"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-darwin-x64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-darwin-x64@npm:7.0.2"
+"@typescript/typescript-darwin-x64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-darwin-x64@npm:7.1.1-rc"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-freebsd-arm64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-freebsd-arm64@npm:7.0.2"
+"@typescript/typescript-freebsd-arm64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-freebsd-arm64@npm:7.1.1-rc"
   conditions: os=freebsd & cpu=arm64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-freebsd-x64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-freebsd-x64@npm:7.0.2"
+"@typescript/typescript-freebsd-x64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-freebsd-x64@npm:7.1.1-rc"
   conditions: os=freebsd & cpu=x64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-linux-arm64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-linux-arm64@npm:7.0.2"
+"@typescript/typescript-linux-arm64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-linux-arm64@npm:7.1.1-rc"
   conditions: os=linux & cpu=arm64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-linux-arm@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-linux-arm@npm:7.0.2"
+"@typescript/typescript-linux-arm@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-linux-arm@npm:7.1.1-rc"
   conditions: os=linux & cpu=arm
   languageName: node
   linkType: hard
 
-"@typescript/typescript-linux-loong64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-linux-loong64@npm:7.0.2"
+"@typescript/typescript-linux-loong64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-linux-loong64@npm:7.1.1-rc"
   conditions: os=linux & cpu=loong64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-linux-mips64el@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-linux-mips64el@npm:7.0.2"
+"@typescript/typescript-linux-mips64el@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-linux-mips64el@npm:7.1.1-rc"
   conditions: os=linux & cpu=mips64el
   languageName: node
   linkType: hard
 
-"@typescript/typescript-linux-ppc64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-linux-ppc64@npm:7.0.2"
+"@typescript/typescript-linux-ppc64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-linux-ppc64@npm:7.1.1-rc"
   conditions: os=linux & cpu=ppc64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-linux-riscv64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-linux-riscv64@npm:7.0.2"
+"@typescript/typescript-linux-riscv64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-linux-riscv64@npm:7.1.1-rc"
   conditions: os=linux & cpu=riscv64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-linux-s390x@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-linux-s390x@npm:7.0.2"
+"@typescript/typescript-linux-s390x@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-linux-s390x@npm:7.1.1-rc"
   conditions: os=linux & cpu=s390x
   languageName: node
   linkType: hard
 
-"@typescript/typescript-linux-x64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-linux-x64@npm:7.0.2"
+"@typescript/typescript-linux-x64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-linux-x64@npm:7.1.1-rc"
   conditions: os=linux & cpu=x64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-netbsd-arm64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-netbsd-arm64@npm:7.0.2"
+"@typescript/typescript-netbsd-arm64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-netbsd-arm64@npm:7.1.1-rc"
   conditions: os=netbsd & cpu=arm64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-netbsd-x64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-netbsd-x64@npm:7.0.2"
+"@typescript/typescript-netbsd-x64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-netbsd-x64@npm:7.1.1-rc"
   conditions: os=netbsd & cpu=x64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-openbsd-arm64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-openbsd-arm64@npm:7.0.2"
+"@typescript/typescript-openbsd-arm64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-openbsd-arm64@npm:7.1.1-rc"
   conditions: os=openbsd & cpu=arm64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-openbsd-x64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-openbsd-x64@npm:7.0.2"
+"@typescript/typescript-openbsd-x64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-openbsd-x64@npm:7.1.1-rc"
   conditions: os=openbsd & cpu=x64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-sunos-x64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-sunos-x64@npm:7.0.2"
+"@typescript/typescript-sunos-x64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-sunos-x64@npm:7.1.1-rc"
   conditions: os=sunos & cpu=x64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-win32-arm64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-win32-arm64@npm:7.0.2"
+"@typescript/typescript-win32-arm64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-win32-arm64@npm:7.1.1-rc"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"@typescript/typescript-win32-x64@npm:7.0.2":
-  version: 7.0.2
-  resolution: "@typescript/typescript-win32-x64@npm:7.0.2"
+"@typescript/typescript-win32-x64@npm:7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "@typescript/typescript-win32-x64@npm:7.1.1-rc"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
@@ -1426,6 +1434,16 @@ __metadata:
   dependencies:
     es-errors: "npm:^1.3.0"
   checksum: 10c0/1772861f094f739d6f41b579cfb9a18579daffeb434552a370a5fbef50a32d22227e27b63fdbb757b7ddd429d1b42fe52ccae7966d9302a2ec221b6f1b41bbc4
+  languageName: node
+  linkType: hard
+
+"es-toolkit@npm:^1.53.2":
+  version: 1.53.2
+  resolution: "es-toolkit@npm:1.53.2"
+  dependenciesMeta:
+    vitepress-plugin-sandpack@1.1.4:
+      unplugged: true
+  checksum: 10c0/5b0cad13f54e010d84fabd74dbc016a3db09cd9d3992bd97bc06fe54568af439333a61692e68494751c71fd2f453f882711cceb9c61239658a231f013882452a
   languageName: node
   linkType: hard
 
@@ -2817,32 +2835,35 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typescript@npm:^7.0.2":
-  version: 7.0.2
-  resolution: "typescript@npm:7.0.2"
+"typescript@npm:^7.1.1-rc":
+  version: 7.1.1-rc
+  resolution: "typescript@npm:7.1.1-rc"
   dependencies:
-    "@typescript/typescript-aix-ppc64": "npm:7.0.2"
-    "@typescript/typescript-darwin-arm64": "npm:7.0.2"
-    "@typescript/typescript-darwin-x64": "npm:7.0.2"
-    "@typescript/typescript-freebsd-arm64": "npm:7.0.2"
-    "@typescript/typescript-freebsd-x64": "npm:7.0.2"
-    "@typescript/typescript-linux-arm": "npm:7.0.2"
-    "@typescript/typescript-linux-arm64": "npm:7.0.2"
-    "@typescript/typescript-linux-loong64": "npm:7.0.2"
-    "@typescript/typescript-linux-mips64el": "npm:7.0.2"
-    "@typescript/typescript-linux-ppc64": "npm:7.0.2"
-    "@typescript/typescript-linux-riscv64": "npm:7.0.2"
-    "@typescript/typescript-linux-s390x": "npm:7.0.2"
-    "@typescript/typescript-linux-x64": "npm:7.0.2"
-    "@typescript/typescript-netbsd-arm64": "npm:7.0.2"
-    "@typescript/typescript-netbsd-x64": "npm:7.0.2"
-    "@typescript/typescript-openbsd-arm64": "npm:7.0.2"
-    "@typescript/typescript-openbsd-x64": "npm:7.0.2"
-    "@typescript/typescript-sunos-x64": "npm:7.0.2"
-    "@typescript/typescript-win32-arm64": "npm:7.0.2"
-    "@typescript/typescript-win32-x64": "npm:7.0.2"
+    "@typescript/typescript-aix-ppc64": "npm:7.1.1-rc"
+    "@typescript/typescript-android-arm64": "npm:7.1.1-rc"
+    "@typescript/typescript-darwin-arm64": "npm:7.1.1-rc"
+    "@typescript/typescript-darwin-x64": "npm:7.1.1-rc"
+    "@typescript/typescript-freebsd-arm64": "npm:7.1.1-rc"
+    "@typescript/typescript-freebsd-x64": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-arm": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-arm64": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-loong64": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-mips64el": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-ppc64": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-riscv64": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-s390x": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-x64": "npm:7.1.1-rc"
+    "@typescript/typescript-netbsd-arm64": "npm:7.1.1-rc"
+    "@typescript/typescript-netbsd-x64": "npm:7.1.1-rc"
+    "@typescript/typescript-openbsd-arm64": "npm:7.1.1-rc"
+    "@typescript/typescript-openbsd-x64": "npm:7.1.1-rc"
+    "@typescript/typescript-sunos-x64": "npm:7.1.1-rc"
+    "@typescript/typescript-win32-arm64": "npm:7.1.1-rc"
+    "@typescript/typescript-win32-x64": "npm:7.1.1-rc"
   dependenciesMeta:
     "@typescript/typescript-aix-ppc64":
+      optional: true
+    "@typescript/typescript-android-arm64":
       optional: true
     "@typescript/typescript-darwin-arm64":
       optional: true
@@ -2884,7 +2905,7 @@ __metadata:
       optional: true
   bin:
     tsc: bin/tsc
-  checksum: 10c0/3dcee51ec8c332492325bcdbf7df48b66668751f127e622ae7d41b6c716eb19184424a45e14f7750f50f340232388b69e6287859155f06a5ce2df76f12cb31cf
+  checksum: 10c0/1381bcc62144af5837ef788623de241862029eb45f24c78dbb1745dcdfaeaa480d50b0f588b5b58db05feb4793b6f8a530245aa635461c4e11357c7981803215
   languageName: node
   linkType: hard
 
@@ -2898,32 +2919,35 @@ __metadata:
   languageName: node
   linkType: hard
 
-"typescript@patch:typescript@npm%3A^7.0.2#optional!builtin<compat/typescript>":
-  version: 7.0.2
-  resolution: "typescript@patch:typescript@npm%3A7.0.2#optional!builtin<compat/typescript>::version=7.0.2&hash=3bafbf"
+"typescript@patch:typescript@npm%3A^7.1.1-rc#optional!builtin<compat/typescript>":
+  version: 7.1.1-rc
+  resolution: "typescript@patch:typescript@npm%3A7.1.1-rc#optional!builtin<compat/typescript>::version=7.1.1-rc&hash=3bafbf"
   dependencies:
-    "@typescript/typescript-aix-ppc64": "npm:7.0.2"
-    "@typescript/typescript-darwin-arm64": "npm:7.0.2"
-    "@typescript/typescript-darwin-x64": "npm:7.0.2"
-    "@typescript/typescript-freebsd-arm64": "npm:7.0.2"
-    "@typescript/typescript-freebsd-x64": "npm:7.0.2"
-    "@typescript/typescript-linux-arm": "npm:7.0.2"
-    "@typescript/typescript-linux-arm64": "npm:7.0.2"
-    "@typescript/typescript-linux-loong64": "npm:7.0.2"
-    "@typescript/typescript-linux-mips64el": "npm:7.0.2"
-    "@typescript/typescript-linux-ppc64": "npm:7.0.2"
-    "@typescript/typescript-linux-riscv64": "npm:7.0.2"
-    "@typescript/typescript-linux-s390x": "npm:7.0.2"
-    "@typescript/typescript-linux-x64": "npm:7.0.2"
-    "@typescript/typescript-netbsd-arm64": "npm:7.0.2"
-    "@typescript/typescript-netbsd-x64": "npm:7.0.2"
-    "@typescript/typescript-openbsd-arm64": "npm:7.0.2"
-    "@typescript/typescript-openbsd-x64": "npm:7.0.2"
-    "@typescript/typescript-sunos-x64": "npm:7.0.2"
-    "@typescript/typescript-win32-arm64": "npm:7.0.2"
-    "@typescript/typescript-win32-x64": "npm:7.0.2"
+    "@typescript/typescript-aix-ppc64": "npm:7.1.1-rc"
+    "@typescript/typescript-android-arm64": "npm:7.1.1-rc"
+    "@typescript/typescript-darwin-arm64": "npm:7.1.1-rc"
+    "@typescript/typescript-darwin-x64": "npm:7.1.1-rc"
+    "@typescript/typescript-freebsd-arm64": "npm:7.1.1-rc"
+    "@typescript/typescript-freebsd-x64": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-arm": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-arm64": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-loong64": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-mips64el": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-ppc64": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-riscv64": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-s390x": "npm:7.1.1-rc"
+    "@typescript/typescript-linux-x64": "npm:7.1.1-rc"
+    "@typescript/typescript-netbsd-arm64": "npm:7.1.1-rc"
+    "@typescript/typescript-netbsd-x64": "npm:7.1.1-rc"
+    "@typescript/typescript-openbsd-arm64": "npm:7.1.1-rc"
+    "@typescript/typescript-openbsd-x64": "npm:7.1.1-rc"
+    "@typescript/typescript-sunos-x64": "npm:7.1.1-rc"
+    "@typescript/typescript-win32-arm64": "npm:7.1.1-rc"
+    "@typescript/typescript-win32-x64": "npm:7.1.1-rc"
   dependenciesMeta:
     "@typescript/typescript-aix-ppc64":
+      optional: true
+    "@typescript/typescript-android-arm64":
       optional: true
     "@typescript/typescript-darwin-arm64":
       optional: true
@@ -2965,7 +2989,7 @@ __metadata:
       optional: true
   bin:
     tsc: bin/tsc
-  checksum: 10c0/6b3cdc369cd829d46e00734ea64233ee84419c2825ad8fe408915adde77abced4b7a2401f7eed517d54a7a4f5d1c1869753cb99018df1c2159c761d9f33483a6
+  checksum: 10c0/fb8ba616170dfd297b6837d5bf0bd8efa289cf1714bdab01ce7521966ab193d2a2a93231162cd6cab9c0ef397438d8f7a7c91410bc2caaa4fa6856b05e834756
   languageName: node
   linkType: hard
 

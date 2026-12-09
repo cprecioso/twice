@@ -11,12 +11,8 @@ import { loadConfig } from "../config";
 import { CliError } from "../error";
 import { configOptions, ignoreDirtyOption, repoOptions } from "../global";
 import { gitIdentityEnv } from "../lib/git-identity";
-import { provenanceOption } from "../lib/provenance";
-import type { GenerateProvenance, ProviderId } from "../lib/provenance/base";
-import {
-  getFirstEnabledProvider,
-  getGenerateProvenance,
-} from "../lib/provenance/providers";
+import { getProvider, provenanceOption } from "../lib/provenance";
+import type { ProvenanceProvider } from "../lib/provenance/base";
 import {
   assertTasksDefined,
   enabledTasksOption,
@@ -64,7 +60,7 @@ export default defineCommand({
 
     assertTasksDefined(config, enabledTasks);
 
-    const generateProvenance = await discoverProvenanceProvider(provenanceArg);
+    const provenanceProvider = getProvider(provenanceArg);
     const gitEnv = await gitIdentityEnv(projectDir);
 
     for (const [taskId, taskDef] of Object.entries(config.tasks)) {
@@ -78,7 +74,7 @@ export default defineCommand({
 
       const runSubtask = makeRunSubtask({
         taskId,
-        generateProvenance,
+        provenanceProvider,
         cwd: projectDir,
         ref,
         gitEnv,
@@ -126,13 +122,13 @@ export default defineCommand({
 const makeRunSubtask =
   ({
     taskId,
-    generateProvenance,
+    provenanceProvider,
     cwd,
     ref,
     gitEnv,
   }: {
     taskId: string;
-    generateProvenance: GenerateProvenance | null;
+    provenanceProvider: ProvenanceProvider | null;
     cwd: string;
     ref: string;
     gitEnv: Record<string, string>;
@@ -156,9 +152,9 @@ const makeRunSubtask =
 
     const hash = hasher.digest("hex");
 
-    if (generateProvenance) {
+    if (provenanceProvider) {
       const provenanceNs = provenanceNoteNamespace(taskId, resultId);
-      const provenanceData = await generateProvenance({
+      const provenanceData = await provenanceProvider.generateProvenance({
         name: resultNs,
         sha256: hash,
       });
@@ -167,19 +163,3 @@ const makeRunSubtask =
       })`git notes --ref ${provenanceNs} add -f --no-stripspace -F - ${ref}`;
     }
   };
-
-const discoverProvenanceProvider = async (
-  arg: undefined | boolean | ProviderId,
-) => {
-  if (arg === false) return null;
-
-  const providerId =
-    typeof arg === "string" ? arg : (await getFirstEnabledProvider())?.id;
-
-  if (!providerId) {
-    if (arg === true) throw new CliError(message`No provider found`);
-    else return null;
-  }
-
-  return await getGenerateProvenance(providerId);
-};

@@ -1,28 +1,17 @@
-import type { Tagged } from "type-fest";
-import * as z from "zod";
+import type { Parser } from "@optique/core";
 
-export type ProviderId = Tagged<string, "ProviderId">;
+export const defineProvenanceProviderFactory = <P extends Parser>(
+  factory: ProvenanceProviderFactory<P>,
+) => factory;
 
-export type Subject = z.infer<typeof subjectSchema>;
-export const subjectSchema = z.object({
-  name: z.string(),
-  sha256: z.hash("sha256"),
-});
+export interface ProvenanceProviderFactory<P extends Parser> {
+  enable(): boolean;
+  make(): ProvenanceProvider;
+}
 
-export type Enable = z.infer<typeof enableSchema>;
-export const enableSchema = z.function({
-  input: z.tuple([]),
-  output: z.boolean(),
-});
-
-export type GenerateProvenance = z.infer<typeof generateProvenanceSchema>;
-export const generateProvenanceSchema = z.function({
-  input: z.tuple([subjectSchema]),
-  output: z.promise(z.instanceof(Uint8Array)),
-});
-
-export type Provider = z.infer<typeof providerSchema>;
-export const providerSchema = z.object({
-  enable: enableSchema,
-  generateProvenance: generateProvenanceSchema,
-});
+export interface ProvenanceProvider {
+  generateProvenance(subject: {
+    name: string;
+    sha256: string;
+  }): Promise<Uint8Array>;
+}
