@@ -250,14 +250,11 @@ const makeStoreResult =
       },
     });
 
-    const blobSha =
-      // `Readable#compose` never ends when fed a subprocess stream, so pipe
-      // manually; `pipeline` forwards errors to `hashTap`.
-      (
-        await $({
-          input: pipeline(input, hashTap, () => {}),
-        })`git hash-object -w --stdin`
-      ).stdout.trim();
+    const blobSha = (
+      await $({
+        input: pipeline(input, hashTap, () => {}),
+      })`git hash-object -w --stdin`
+    ).stdout.trim();
 
     if (!provenanceProvider) return { name, blobSha, provenanceBlobSha: null };
 
