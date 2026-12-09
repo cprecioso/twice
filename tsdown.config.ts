@@ -1,13 +1,12 @@
 /// <reference types="node" />
 
 import * as it from "@cprecioso/async-iterable-helpers";
-import assert from "node:assert/strict";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
+import semver from "semver";
 import { defineConfig } from "tsdown";
 
-const nodeMajorVersion = process.versions.node.split(".").at(0);
-assert(nodeMajorVersion);
+const nodeMajorVersion = semver.major(process.versions.node);
 
 const entry = await it
   .from(fs.glob("src/*.entry.ts", { cwd: import.meta.dirname }))
