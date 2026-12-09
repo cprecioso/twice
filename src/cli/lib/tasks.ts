@@ -27,23 +27,11 @@ export const isTaskEnabled = (
   taskId: string,
 ) => !enabledTasks || enabledTasks.has(taskId);
 
-/** The `git notes --ref` namespace for a task's stored result. */
-export const resultNoteNamespace = (taskId: string, resultId: string) =>
-  [binaryName, "tasks", taskId, "results", resultId].join("/");
-
-/** The full ref name for a task's stored result. */
-export const resultNoteRef = (taskId: string, resultId: string) =>
-  `refs/notes/${resultNoteNamespace(taskId, resultId)}`;
-
 /**
- * The `git notes --ref` namespace for the provenance of a task's stored result.
+ * The ref holding a task's results for a given commit.
  *
- * This is a sibling of {@link resultNoteNamespace} rather than a child of it,
- * because git does not allow a ref to be nested under another existing ref.
+ * Every commit gets its own `refs/<binaryName>/<sha>/` prefix, so its results
+ * can be listed and fetched without downloading those of any other commit.
  */
-export const provenanceNoteNamespace = (taskId: string, resultId: string) =>
-  [binaryName, "tasks", taskId, "provenance", resultId].join("/");
-
-/** The full ref name for the provenance of a task's stored result. */
-export const provenanceNoteRef = (taskId: string, resultId: string) =>
-  `refs/notes/${provenanceNoteNamespace(taskId, resultId)}`;
+export const taskResultRef = (commitSha: string, taskId: string) =>
+  `refs/${binaryName}/${commitSha}/${taskId}`;

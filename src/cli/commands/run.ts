@@ -6,9 +6,9 @@ import { gitRemote } from "@optique/git";
 import { execa } from "execa";
 import * as crypto from "node:crypto";
 import { glob } from "node:fs/promises";
-import { Readable, Transform } from "node:stream";
+import { pipeline, Readable, Transform } from "node:stream";
 import * as tar from "tar";
-import { loadConfig } from "../config";
+import { binaryName, loadConfig } from "../config";
 import { CliError } from "../error";
 import {
   configOptions,
@@ -23,10 +23,7 @@ import {
   assertTasksDefined,
   enabledTasksOption,
   isTaskEnabled,
-  provenanceNoteNamespace,
-  provenanceNoteRef,
-  resultNoteNamespace,
-  resultNoteRef,
+  taskResultRef,
 } from "../lib/tasks";
 
 const remoteOption = option(
@@ -37,7 +34,7 @@ const remoteOption = option(
     factory: (projectDir) => gitRemote({ dir: projectDir }),
     defaultValue: () => "origin" as const,
   }),
-  { description: message`The remote to push the notes to.` },
+  { description: message`The remote to push the results to.` },
 ).withDefault("origin");
 
 export default defineCommand({
@@ -84,34 +81,39 @@ export default defineCommand({
     const provenanceProvider = getProvider(provenanceArg);
     const gitEnv = await gitIdentityEnv(projectDir);
 
+    const commitSha = (
+      await $`git rev-parse --verify ${`${ref}^{commit}`}`
+    ).stdout.trim();
+
+    const writtenRefs: string[] = [];
+
     for (const [taskId, taskDef] of Object.entries(config.tasks)) {
       if (!isTaskEnabled(enabledTasks, taskId)) continue;
 
       const taskProc = $(taskDef.run, {
         shell: true,
-        all: true,
+        buffer: false,
         reject: !taskDef.store.exitCode,
       });
 
-      const runSubtask = makeRunSubtask({
-        taskId,
+      const resultRef = taskResultRef(commitSha, taskId);
+      const storeResult = makeStoreResult({
+        subjectPrefix: resultRef,
         provenanceProvider,
         cwd: projectDir,
-        ref,
-        gitEnv,
       });
 
-      const storePromises: Promise<void>[] = [];
+      const storePromises: Promise<StoredResult>[] = [];
 
       if (taskDef.store.stdout)
-        storePromises.push(runSubtask("stdout", taskProc.stdout));
+        storePromises.push(storeResult("stdout", taskProc.stdout));
 
       if (taskDef.store.stderr)
-        storePromises.push(runSubtask("stderr", taskProc.stderr));
+        storePromises.push(storeResult("stderr", taskProc.stderr));
 
       if (taskDef.store.exitCode)
         storePromises.push(
-          runSubtask(
+          storeResult(
             "exitCode",
             Readable.from(
               (async function* () {
@@ -121,7 +123,7 @@ export default defineCommand({
           ),
         );
 
-      await Promise.all(storePromises);
+      const results = await Promise.all(storePromises);
 
       if (taskDef.store.files) {
         const files = await Array.fromAsync(
@@ -134,65 +136,83 @@ export default defineCommand({
           ),
         );
 
-        await runSubtask("glob", tarStream);
+        results.push(
+          await storeResult(
+            taskDef.store.files.compress ? "files.tar.gz" : "files.tar",
+            tarStream,
+          ),
+        );
       }
+
+      if (results.length === 0) continue;
+
+      const treeSha = await writeResultTree(projectDir, results);
+      const resultCommitSha = (
+        await $({
+          env: gitEnv,
+          input: `${binaryName}: ${taskId} results for ${commitSha}`,
+        })`git commit-tree ${treeSha}`
+      ).stdout.trim();
+
+      await $`git update-ref ${resultRef} ${resultCommitSha}`;
+      writtenRefs.push(resultRef);
     }
 
-    if (provenanceProvider) {
-      const refs: string[] = [];
-
-      for (const [taskId, taskDef] of Object.entries(config.tasks)) {
-        if (!isTaskEnabled(enabledTasks, taskId)) continue;
-
-        for (const [resultId, value] of Object.entries(taskDef.store)) {
-          if (!value) continue;
-
-          const hasNote = (namespace: string) =>
-            $`git notes --ref ${namespace} list ${ref}`.then(
-              () => true,
-              () => false,
-            );
-
-          const [hasResult, hasProvenance] = await Promise.all([
-            hasNote(resultNoteNamespace(taskId, resultId)),
-            hasNote(provenanceNoteNamespace(taskId, resultId)),
-          ]);
-
-          if (!hasResult) continue;
-
-          refs.push(resultNoteRef(taskId, resultId));
-          if (hasProvenance) {
-            refs.push(provenanceNoteRef(taskId, resultId));
-          }
-        }
-      }
-
-      if (refs.length === 0) return;
-
-      const refspecs = refs.toSorted().map((r) => `${r}:${r}`);
+    if (provenanceProvider && writtenRefs.length > 0) {
+      // Each run only touches its own commit's refs, so overwriting them (e.g.
+      // on a re-run) cannot clobber results from other commits or tasks.
+      const refspecs = writtenRefs.toSorted().map((r) => `+${r}:${r}`);
       await $`git push ${remote} ${refspecs}`;
     }
   },
 });
 
-const makeRunSubtask =
+interface StoredResult {
+  name: string;
+  blobSha: string;
+  provenanceBlobSha: string | null;
+}
+
+/** Writes the tree for a task's results, with provenance in a subtree. */
+const writeResultTree = async (
+  cwd: string,
+  results: readonly StoredResult[],
+) => {
+  const $ = execa({ cwd, stdout: "pipe" });
+  const mktree = async (entries: string[]) =>
+    (
+      await $({ input: entries.map((e) => `${e}\n`).join("") })`git mktree`
+    ).stdout.trim();
+
+  const entries = results.map(
+    ({ name, blobSha }) => `100644 blob ${blobSha}\t${name}`,
+  );
+
+  const provenanceEntries = results.flatMap(({ name, provenanceBlobSha }) =>
+    provenanceBlobSha
+      ? [`100644 blob ${provenanceBlobSha}\t${name}.sigstore.json`]
+      : [],
+  );
+
+  if (provenanceEntries.length > 0) {
+    entries.push(`040000 tree ${await mktree(provenanceEntries)}\tprovenance`);
+  }
+
+  return mktree(entries);
+};
+
+const makeStoreResult =
   ({
-    taskId,
+    subjectPrefix,
     provenanceProvider,
     cwd,
-    ref,
-    gitEnv,
   }: {
-    taskId: string;
+    subjectPrefix: string;
     provenanceProvider: ProvenanceProvider | null;
     cwd: string;
-    ref: string;
-    gitEnv: Record<string, string>;
   }) =>
-  async (resultId: string, input: Readable) => {
-    const $ = execa({ cwd, env: gitEnv, stdout: "pipe", stdin: "inherit" });
-
-    const resultNs = resultNoteNamespace(taskId, resultId);
+  async (name: string, input: Readable): Promise<StoredResult> => {
+    const $ = execa({ cwd, stdout: "pipe", stdin: "inherit" });
 
     const hasher = crypto.createHash("sha256");
     const hashTap = new Transform({
@@ -202,20 +222,24 @@ const makeRunSubtask =
       },
     });
 
-    await $({
-      input: input.compose(hashTap),
-    })`git notes --ref ${resultNs} add -f --no-stripspace -F - ${ref}`;
+    const blobSha =
+      // `Readable#compose` never ends when fed a subprocess stream, so pipe
+      // manually; `pipeline` forwards errors to `hashTap`.
+      (
+        await $({
+          input: pipeline(input, hashTap, () => {}),
+        })`git hash-object -w --stdin`
+      ).stdout.trim();
 
-    const hash = hasher.digest("hex");
+    if (!provenanceProvider) return { name, blobSha, provenanceBlobSha: null };
 
-    if (provenanceProvider) {
-      const provenanceNs = provenanceNoteNamespace(taskId, resultId);
-      const provenanceData = await provenanceProvider.generateProvenance({
-        name: resultNs,
-        sha256: hash,
-      });
-      await $({
-        input: provenanceData,
-      })`git notes --ref ${provenanceNs} add -f --no-stripspace -F - ${ref}`;
-    }
+    const provenanceData = await provenanceProvider.generateProvenance({
+      name: `${subjectPrefix}/${name}`,
+      sha256: hasher.digest("hex"),
+    });
+    const provenanceBlobSha = (
+      await $({ input: provenanceData })`git hash-object -w --stdin`
+    ).stdout.trim();
+
+    return { name, blobSha, provenanceBlobSha };
   };
