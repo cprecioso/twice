@@ -165,7 +165,7 @@ const makeRunSubtask =
     });
 
     await $({
-      input: input.pipe(hashTap),
+      input: input.compose(hashTap),
     })`git notes --ref ${resultNs} add -f --no-stripspace -F - ${ref}`;
 
     const hash = hasher.digest("hex");
