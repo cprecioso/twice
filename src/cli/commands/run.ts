@@ -1,12 +1,22 @@
 // oxlint-disable no-await-in-loop
 
-import { merge, message, object, option, optionNames } from "@optique/core";
+import {
+  flag,
+  map,
+  merge,
+  message,
+  object,
+  option,
+  optionNames,
+  or,
+} from "@optique/core";
 import { defineCommand } from "@optique/discover";
 import { gitRemote } from "@optique/git";
 import { execa } from "execa";
 import * as crypto from "node:crypto";
 import { glob } from "node:fs/promises";
 import { pipeline, Readable, Transform } from "node:stream";
+import { isCI } from "std-env";
 import * as tar from "tar";
 import { binaryName, loadConfig } from "../config";
 import { CliError } from "../error";
@@ -37,6 +47,16 @@ const remoteOption = option(
   { description: message`The remote to push the results to.` },
 ).withDefault("origin");
 
+const pushOption = or(
+  flag("--push", {
+    description: message`Push the results to the remote. By default, results are only pushed in CI.`,
+  }),
+  map(
+    flag("--no-push", { description: message`Never push the results.` }),
+    () => false as const,
+  ),
+).withDefault(() => isCI);
+
 export default defineCommand({
   parser: merge(
     configOptions,
@@ -45,6 +65,7 @@ export default defineCommand({
       enabledTasks: enabledTasksOption,
       provenance: provenanceOption,
       remote: remoteOption,
+      push: pushOption,
     }),
   ),
   metadata: {
@@ -57,6 +78,7 @@ export default defineCommand({
     enabledTasks,
     provenance: provenanceArg,
     remote,
+    push,
     ref,
   }) => {
     const $ = execa({ cwd: projectDir, stdout: "pipe", stdin: "inherit" });
@@ -131,7 +153,13 @@ export default defineCommand({
         );
         const tarStream = Readable.from(
           tar.create(
-            { cwd: projectDir, gzip: taskDef.store.files.compress },
+            {
+              cwd: projectDir,
+              gzip: taskDef.store.files.compress,
+              // The glob already lists every matched file, so recursing into
+              // matched directories would add their contents twice.
+              noDirRecurse: true,
+            },
             files,
           ),
         );
@@ -158,7 +186,7 @@ export default defineCommand({
       writtenRefs.push(resultRef);
     }
 
-    if (provenanceProvider && writtenRefs.length > 0) {
+    if (push && writtenRefs.length > 0) {
       // Each run only touches its own commit's refs, so overwriting them (e.g.
       // on a re-run) cannot clobber results from other commits or tasks.
       const refspecs = writtenRefs.toSorted().map((r) => `+${r}:${r}`);

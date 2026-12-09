@@ -26,10 +26,6 @@ jobs:
       - run: yarn install --immutable
       - run: yarn run build
 
-      - run: yarn twice attach
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-
-      - run: yarn twice push
+      - run: yarn twice run
         env:
           GITHUB_TOKEN: ${{ github.token }}
