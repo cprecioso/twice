@@ -1,10 +1,8 @@
-import type { Parser } from "@optique/core";
-
-export const defineProvenanceProviderFactory = <P extends Parser>(
-  factory: ProvenanceProviderFactory<P>,
+export const defineProvenanceProviderFactory = (
+  factory: ProvenanceProviderFactory,
 ) => factory;
 
-export interface ProvenanceProviderFactory<P extends Parser> {
+export interface ProvenanceProviderFactory {
   enable(): boolean;
   make(): ProvenanceProvider;
 }
